@@ -1,4 +1,4 @@
-# AI Error-Correcting Storage — DNA-Inspired ECC for TLC/QLC NAND Flash
+# Error-Correcting Storage — DNA-Inspired ECC for TLC/QLC NAND Flash
 
 A Flask web application and modular Python error-correction package that pairs Random Forest drive-health prediction with bio-inspired, multi-tier ECC repair strategies for simulated TLC (3-bit/cell) and QLC (4-bit/cell) NAND flash storage.
 
