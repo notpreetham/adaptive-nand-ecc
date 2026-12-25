@@ -1,0 +1,2 @@
+health_score,write_cycles,reallocated_sectors,retention_age,previous_corrections,noise_level,error_velocity_per_min,uncorrectable_errors,total_reads
+0.98,150,0,2.5,0,0.02,0.05,0,50000

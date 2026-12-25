@@ -1,0 +1,9 @@
+flask==3.1.2
+galois==0.5.1
+joblib==1.5.3
+numpy==1.26.4
+pandas==3.0.2
+pyldpc==0.7.9
+reedsolo==1.7.0
+requests==2.32.5
+scikit-learn==1.8.0
