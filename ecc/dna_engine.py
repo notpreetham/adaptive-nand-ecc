@@ -2,23 +2,23 @@
 
 from collections import Counter
 
-# (Fixed relative imports to absolute imports)
-from hamming import Hamming
-from crc import CRC
+# Package imports
+from ecc.hamming import Hamming
+from ecc.crc import CRC
 
 # (Safe imports to prevent module crashes)
 try:
-    from bch_ecc import BCHCodec
+    from ecc.bch_ecc import BCHCodec
 except ImportError:
     BCHCodec = None
 
 try:
-    from ldpc_ecc import LDPCCodec
+    from ecc.ldpc_ecc import LDPCCodec
 except ImportError:
     LDPCCodec = None
 
 try:
-    from rs_ecc import ReedSolomonECC
+    from ecc.rs_ecc import ReedSolomonECC
 except ImportError:
     ReedSolomonECC = None
 

@@ -7,16 +7,18 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import classification_report
 
 def train_model():
-    current_dir = Path(__file__).resolve().parent
-    csv_path = current_dir / "processed_training_data.csv"
-    model_path = current_dir / "tlc_rf_model.pkl"
-    scaler_path = current_dir / "tlc_scaler.pkl"
+    root_dir = Path(__file__).resolve().parent.parent
+    csv_path = root_dir / "data" / "training" / "processed_training_data.csv"
+    models_dir = root_dir / "models"
+    models_dir.mkdir(parents=True, exist_ok=True)
+    model_path = models_dir / "tlc_rf_model.pkl"
+    scaler_path = models_dir / "tlc_scaler.pkl"
 
     print("[INFO] Loading balanced Alibaba data...")
     try:
         df = pd.read_csv(csv_path)
     except FileNotFoundError:
-        print(f"[ERROR] {csv_path} not found. Run dataset.py first!")
+        print(f"[ERROR] {csv_path} not found. Run 'python -m ml.dataset' first!")
         return
 
     X = df.drop(columns=['failure'])

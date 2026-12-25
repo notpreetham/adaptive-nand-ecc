@@ -1,4 +1,4 @@
-from page import Page
+from simulator.page import Page
 
 class Block:
     def __init__(self, pages_per_block=8, page_size=128, block_id=0):

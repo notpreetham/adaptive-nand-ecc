@@ -1,8 +1,14 @@
-# --- FILENAME: test_system.py ---
+# --- FILENAME: tests/test_system.py ---
 import json
 import logging
-from predict import predict_risk
-from ecc_service import ECCService
+import sys
+from pathlib import Path
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from ml.predict import predict_risk
+from ecc.ecc_service import ECCService
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s:%(name)s:%(message)s")
 

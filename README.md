@@ -1,16 +1,17 @@
 # AI Error-Correcting Storage — DNA-Inspired ECC for TLC/QLC NAND Flash
 
-A Flask web application and Python error-correction engine that pairs Random Forest drive-health prediction with bio-inspired, multi-tier ECC repair strategies for simulated TLC (3-bit/cell) and QLC (4-bit/cell) NAND flash storage.
+A Flask web application and modular Python error-correction package that pairs Random Forest drive-health prediction with bio-inspired, multi-tier ECC repair strategies for simulated TLC (3-bit/cell) and QLC (4-bit/cell) NAND flash storage.
 
 ## Overview
 
-1. **Drive Health Risk Prediction (`predict.py`, `features.py`)**
+1. **Drive Health Risk Prediction (`ml/`)**
    - Extracts and normalizes 8 S.M.A.R.T.-style telemetry features (`write_cycles`, `noise_level`, `retention_age`, `previous_corrections`, `reallocated_sectors`, `uncorrectable_errors`, `total_reads`, `health_score`).
-   - Runs architecture-specific Random Forest classifiers (`tlc_rf_model.pkl`, `qlc_rf_model.pkl`) with LRU-cached model/scaler loading to output a failure probability (`risk_score`) and recommended repair tier.
-2. **DNA-Inspired ECC Pipeline (`dna_engine.py`, `ecc_service.py`)**
+   - Runs architecture-specific Random Forest classifiers loaded from `models/` with LRU caching to output a failure probability (`risk_score`) and recommended repair tier.
+2. **DNA-Inspired ECC Pipeline (`ecc/`)**
    - **Encode -> Corrupt -> Repair -> Measure** pipeline across Hamming(7,4), Reed-Solomon, LDPC, BCH, Homologous Recombination (3-way TMR), and Excision Repair (backup-assisted).
    - **Fail-truthful evaluation:** No synthetic fallback returns original payload data on decode failure; uncorrectable errors and missing replicas truthfully report corrupted bytes and actual recovery percentages.
-3. **Interactive Web Dashboard (`app.py`)**
+3. **Interactive Web Dashboard (`app.py`, `templates/`, `static/`)**
+   - Flask serves `templates/index.html` with extracted `static/css/style.css` and `static/js/app.js`.
    - Supports TLC and QLC simulation tabs, optional file upload, health-metrics CSV upload (with scientific-notation parsing via `_parse_float`), backup/replica uploads, corruption-mode selection, hex/text previews, cell voltage level tables, and byte-level recovery/integrity metrics.
 
 ### Recommendation Routing
@@ -30,47 +31,66 @@ A Flask web application and Python error-correction engine that pairs Random For
 
 ```text
 .
-├── app.py                        # Flask web app, /simulate API, embedded dashboard UI
-├── ecc_service.py                # Unified encode / inject_error / repair service (logging-enabled)
-├── dna_engine.py                 # DNARepair engine orchestrating all ECC codecs & TMR
-├── hamming.py                    # Hamming (7,4) ECC encoder / decoder
-├── rs_ecc.py                     # Reed-Solomon GF(256) ECC (reedsolo, nsym=32, t=16 bytes)
-├── ldpc_ecc.py                   # LDPC soft-decision BPSK codec (pyldpc, n=256, k=129)
-├── bch_ecc.py                    # BCH(15,7) ECC (galois, t=2 bits per block)
-├── crc.py                        # CRC-8 / CRC-32 checksum utilities
-├── errors.py                     # NAND error injector (bit flips, burst, retention, neighbor)
-├── predict.py                    # Risk predictor with LRU-cached model/scaler loading
-├── features.py                   # NumPy feature extraction & StandardScaler normalization
-├── test_system.py                # Integration verification script (ML -> strategy_map -> ECC)
-├── test.py                       # Manual HTTP smoke test against localhost:5000/simulate
-├── custom_test.py                # Edge-case predictor tests (missing sensor, spike, mismatch)
-├── dataset.py                    # Synthetic TLC training dataset generator
-├── qlc_dataset.py                # Synthetic QLC training dataset generator
-├── train.py                      # TLC Random Forest training script
-├── train_qlc.py                  # QLC Random Forest training script
-├── nand.py                       # Standalone NAND block/page/cell simulation
-├── block.py                      # Block abstraction used by nand.py
-├── page.py                       # Page abstraction used by nand.py / block.py
-├── cell.py                       # Cell abstraction used by page.py
-├── health.py                     # Cycle-based block health helper used by nand.py
-├── mapper.py                     # File-to-page location mapper used by nand.py
-├── demo.py                       # Standalone demo script for nand.py
-├── tlc_visualizer.py             # Console TLC voltage-state visualizer
-├── tlc_rf_model.pkl              # Trained TLC Random Forest model (12.13 MB)
-├── tlc_scaler.pkl                # Fitted TLC StandardScaler
-├── qlc_rf_model.pkl              # Trained QLC Random Forest model (0.65 MB)
-├── qlc_scaler.pkl                # Fitted QLC StandardScaler
-├── qlc_training_data.csv         # QLC training dataset (0.38 MB)
-├── demo_drive.csv                # Sample drive telemetry CSV
-├── healthy.csv                   # Sample healthy TLC telemetry CSV
-├── stressed.csv                  # Sample stressed TLC telemetry CSV
-├── fatal.csv                     # Sample fatal TLC telemetry CSV
-├── qlc_healthy.csv               # Sample healthy QLC telemetry CSV
-├── qlc_warning.csv               # Sample warning QLC telemetry CSV
-├── qlc_fatal.csv                 # Sample fatal QLC telemetry CSV
-├── sample.txt                    # Sample input text for demo.py
+├── app.py                        # Flask web app, /simulate API, renders templates/index.html
+├── templates/
+│   └── index.html                # Dashboard HTML template
+├── static/
+│   ├── css/
+│   │   └── style.css             # Dashboard stylesheet
+│   └── js/
+│       └── app.js                # Dashboard client-side logic
+├── ecc/
+│   ├── __init__.py
+│   ├── ecc_service.py            # Unified encode / inject_error / repair service (logging-enabled)
+│   ├── dna_engine.py             # DNARepair engine orchestrating all ECC codecs & TMR
+│   ├── hamming.py                # Hamming (7,4) ECC encoder / decoder
+│   ├── rs_ecc.py                 # Reed-Solomon GF(256) ECC (reedsolo, nsym=32, t=16 bytes)
+│   ├── ldpc_ecc.py               # LDPC soft-decision BPSK codec (pyldpc, n=256, k=129)
+│   ├── bch_ecc.py                # BCH(15,7) ECC (galois, t=2 bits per block)
+│   ├── crc.py                    # CRC-8 / CRC-32 checksum utilities
+│   └── errors.py                 # NAND error injector (bit flips, burst, retention, neighbor)
+├── ml/
+│   ├── __init__.py
+│   ├── predict.py                # Risk predictor with LRU-cached model/scaler loading
+│   ├── features.py               # NumPy feature extraction & StandardScaler normalization
+│   ├── dataset.py                # Synthetic TLC training dataset generator
+│   ├── qlc_dataset.py            # Synthetic QLC training dataset generator
+│   ├── train.py                  # TLC Random Forest training script
+│   └── train_qlc.py              # QLC Random Forest training script
+├── simulator/
+│   ├── __init__.py
+│   ├── nand.py                   # Standalone NAND block/page/cell simulation
+│   ├── block.py                  # Block abstraction used by nand.py
+│   ├── page.py                   # Page abstraction used by block.py
+│   ├── cell.py                   # Cell abstraction used by page.py
+│   ├── health.py                 # Cycle-based block health helper
+│   ├── mapper.py                 # File-to-page location mapper
+│   ├── demo.py                   # Standalone demo script reading data/samples/sample.txt
+│   └── tlc_visualizer.py         # Console TLC voltage-state visualizer
+├── models/
+│   ├── tlc_rf_model.pkl          # Trained TLC Random Forest model (12.13 MB)
+│   ├── tlc_scaler.pkl            # Fitted TLC StandardScaler
+│   ├── qlc_rf_model.pkl          # Trained QLC Random Forest model (0.65 MB)
+│   └── qlc_scaler.pkl            # Fitted QLC StandardScaler
+├── data/
+│   ├── samples/
+│   │   ├── demo_drive.csv        # Sample drive telemetry CSV
+│   │   ├── healthy.csv           # Sample healthy TLC telemetry CSV
+│   │   ├── stressed.csv          # Sample stressed TLC telemetry CSV
+│   │   ├── fatal.csv             # Sample fatal TLC telemetry CSV
+│   │   ├── qlc_healthy.csv       # Sample healthy QLC telemetry CSV
+│   │   ├── qlc_warning.csv       # Sample warning QLC telemetry CSV
+│   │   ├── qlc_fatal.csv         # Sample fatal QLC telemetry CSV
+│   │   └── sample.txt            # Sample input text for simulator/demo.py
+│   └── training/
+│       └── qlc_training_data.csv # QLC training dataset (0.38 MB; TLC CSV is gitignored)
+├── tests/
+│   ├── __init__.py
+│   ├── test_system.py            # Integration verification (ML -> strategy_map -> ECC)
+│   ├── custom_test.py            # Edge-case predictor checks
+│   └── test_api.py               # Manual HTTP smoke test against localhost:5000/simulate
 ├── requirements.txt              # Pinned runtime & training dependencies
-├── .gitignore                    # Python, venv, IDE, OS, and temp-file ignores
+├── .gitignore                    # Python, venv, IDE, OS, temp-file, and dataset ignores
 └── README.md                     # Project documentation
 ```
 
@@ -99,9 +119,29 @@ python app.py
 # Optional: enable Flask debug mode locally
 # PowerShell: $env:FLASK_DEBUG="true"; python app.py
 # Bash:       FLASK_DEBUG=true python app.py
+```
 
-# 4. Run integration verification
-python test_system.py
+### Tests, Demos & Training
+
+```bash
+# Integration test (works as a module or directly)
+python -m tests.test_system
+python tests/test_system.py
+
+# Edge-case ML predictor checks
+python -m tests.custom_test
+
+# Standalone NAND flash simulator demo
+python -m simulator.demo
+
+# Manual HTTP smoke test (run while app.py is running)
+python -m tests.test_api
+
+# Regenerate datasets & retrain models
+python -m ml.dataset      # writes data/training/processed_training_data.csv (gitignored)
+python -m ml.train        # saves models/tlc_rf_model.pkl & models/tlc_scaler.pkl
+python -m ml.qlc_dataset  # writes data/training/qlc_training_data.csv
+python -m ml.train_qlc    # saves models/qlc_rf_model.pkl & models/qlc_scaler.pkl
 ```
 
 ---
@@ -138,6 +178,6 @@ Direct `BCHCodec.introduce_random_errors(num_errors=2)` also recovered **100.0%*
 
 ## Known Notes
 
-- **Training dataset (`.gitignore`):** `processed_training_data.csv` (~36.6 MB) is kept locally but excluded from Git. Regenerate it with `python dataset.py` before running `python train.py`.
+- **Training dataset (`.gitignore`):** `data/training/processed_training_data.csv` (~36.6 MB) is kept locally but excluded from Git. Regenerate it with `python -m ml.dataset` before running `python -m ml.train`.
 - **BCH warm-up:** The first time `galois.BCH(15, 7)` initializes, `numba` JIT-compiles finite-field routines (expect a one-time delay of ~15–30 s).
 - **`galois` optionality:** If `galois` is omitted in a custom environment, `BCHCodec.__init__` raises `RuntimeError("galois package is required for BCH codec")` and `DNARepair` gracefully disables BCH while keeping the other codecs operational.

@@ -4,7 +4,10 @@ Simulates the highly sensitive voltage margins and shorter lifespans of Quad-Lev
 """
 
 import csv
+from pathlib import Path
 import random
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
 
 def generate_qlc_data(num_samples=5000):
     data = []
@@ -73,16 +76,18 @@ def generate_qlc_data(num_samples=5000):
         
     return data
 
-def export_to_csv(filename="qlc_training_data.csv", num_samples=5000):
+def export_to_csv(filename=None, num_samples=5000):
     data = generate_qlc_data(num_samples)
     keys = data[0].keys()
-    
-    with open(filename, 'w', newline='', encoding='utf-8') as f:
+    out_path = Path(filename) if filename else (ROOT_DIR / "data" / "training" / "qlc_training_data.csv")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(out_path, 'w', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=keys)
         writer.writeheader()
         writer.writerows(data)
-        
-    print(f"[SUCCESS] Generated {num_samples} rows of QLC telemetry in {filename}")
+
+    print(f"[SUCCESS] Generated {num_samples} rows of QLC telemetry in {out_path}")
 
 if __name__ == "__main__":
     export_to_csv()

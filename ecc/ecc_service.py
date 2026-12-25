@@ -21,14 +21,14 @@ def _is_ndarray(data) -> bool:
 class ECCService:
     def __init__(self):
         try:
-            from dna_engine import DNARepair
+            from ecc.dna_engine import DNARepair
             self.engine = DNARepair()
         except Exception as e:
             logger.warning("DNARepair initialization failed: %s", e)
             self.engine = None
 
         try:
-            from errors import ErrorInjector
+            from ecc.errors import ErrorInjector
             self.injector = ErrorInjector
         except Exception as e:
             logger.warning("ErrorInjector initialization failed: %s", e)
@@ -54,7 +54,7 @@ class ECCService:
         # Fallback when DNARepair engine failed to initialize
         if strategy_key in ("mismatch", "hamming"):
             try:
-                from hamming import Hamming
+                from ecc.hamming import Hamming
                 return Hamming.encode_data(data), meta
             except Exception as e:
                 logger.error("Hamming encoding failed: %s", e)

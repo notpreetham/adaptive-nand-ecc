@@ -11,12 +11,14 @@ def build_qlc_model():
     print(" 🧠 TRAINING PURE QLC AI MODEL ")
     print("========================================")
     
-    # 1. RELATIVE-TO-FILE PATHING
-    # This guarantees the files are read/saved in the same folder as this script
-    current_dir = Path(__file__).resolve().parent
-    csv_path = current_dir / "qlc_training_data.csv"
-    model_path = current_dir / "qlc_rf_model.pkl"
-    scaler_path = current_dir / "qlc_scaler.pkl"
+    # 1. RELATIVE-TO-ROOT PATHING
+    # This guarantees the files are read/saved under data/training and models
+    root_dir = Path(__file__).resolve().parent.parent
+    csv_path = root_dir / "data" / "training" / "qlc_training_data.csv"
+    models_dir = root_dir / "models"
+    models_dir.mkdir(parents=True, exist_ok=True)
+    model_path = models_dir / "qlc_rf_model.pkl"
+    scaler_path = models_dir / "qlc_scaler.pkl"
 
     try:
         # Load the QLC data using the absolute path

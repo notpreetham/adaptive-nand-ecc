@@ -1,5 +1,8 @@
+from pathlib import Path
 import pandas as pd
 import numpy as np
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
 
 def create_perfect_demo_data(num_samples=500000):
     np.random.seed(42)
@@ -40,8 +43,10 @@ def create_perfect_demo_data(num_samples=500000):
         'failure': failure
     })
     
-    df.to_csv("processed_training_data.csv", index=False)
-    print(f"[SUCCESS] Generated {num_samples} rows of perfect synthetic training data!")
+    out_path = ROOT_DIR / "data" / "training" / "processed_training_data.csv"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(out_path, index=False)
+    print(f"[SUCCESS] Generated {num_samples} rows of perfect synthetic training data at {out_path}!")
 
 if __name__ == "__main__":
     create_perfect_demo_data()

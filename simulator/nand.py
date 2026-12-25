@@ -1,6 +1,6 @@
-from block import Block
-from mapper import FileMapper
-from health import calculate_health
+from simulator.block import Block
+from simulator.mapper import FileMapper
+from simulator.health import calculate_health
 import random
 
 

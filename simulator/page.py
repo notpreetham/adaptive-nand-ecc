@@ -1,4 +1,4 @@
-from cell import Cell
+from simulator.cell import Cell
 class Page:
     def __init__(self, size=128):
         self.size = size

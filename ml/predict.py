@@ -4,16 +4,17 @@ from functools import lru_cache
 from pathlib import Path
 import joblib
 import traceback
-from features import extract_and_normalize
+from ml.features import extract_and_normalize
 
-_CURRENT_DIR = Path(__file__).resolve().parent
+ROOT_DIR = Path(__file__).resolve().parent.parent
+MODELS_DIR = ROOT_DIR / "models"
 
 
 @lru_cache(maxsize=8)
 def _load_model_and_scaler(arch: str):
     """Load and cache the RF model and scaler for a given NAND architecture."""
-    model_path = _CURRENT_DIR / f"{arch}_rf_model.pkl"
-    scaler_path = _CURRENT_DIR / f"{arch}_scaler.pkl"
+    model_path = MODELS_DIR / f"{arch}_rf_model.pkl"
+    scaler_path = MODELS_DIR / f"{arch}_scaler.pkl"
 
     if not model_path.exists():
         raise FileNotFoundError(f"Missing file: {model_path}")

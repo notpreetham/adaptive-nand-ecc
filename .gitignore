@@ -30,5 +30,5 @@ htmlcov/
 temp_*
 tmp_*
 
-# Large regenerable datasets (regenerate via: python dataset.py)
-processed_training_data.csv
+# Large regenerable datasets (regenerate via: python -m ml.dataset)
+data/training/processed_training_data.csv

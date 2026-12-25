@@ -1,5 +1,11 @@
 import json
-from predict import predict_risk
+import sys
+from pathlib import Path
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from ml.predict import predict_risk
 
 # 1. DEAD SENSOR TRAP: The 'write_cycles' sensor wire broke (key is missing)
 dead_sensor_drive = {

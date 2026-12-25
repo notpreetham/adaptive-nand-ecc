@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Error-Correcting Storage - DNA Repair System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<div id="sim-toast"></div>
+
+<section id="landing" class="section">
+  <div class="landing-header">
+    <div class="project-eyebrow">Simulation Interface v3.0</div>
+    <h1 class="project-title">AI-Driven <em>Adaptive</em> Error Correcting Storage &mdash; DNA Repair System</h1>
+    <p class="landing-subtitle">Pick a storage architecture to begin &mdash; full pipeline with TLC/QLC cell visualizations</p>
+  </div>
+  <div class="landing-body">
+    <div class="context-box">
+      <div class="context-icon">&#x1F9EC;</div>
+      <div>
+        <h2 class="context-headline">Why simulate TLC vs QLC?</h2>
+        <p class="context-body">
+          This system models NAND flash storage architectures through the lens of biological DNA repair.
+          <strong>TLC (Triple-Level Cell)</strong> stores 3 bits per cell, offering lower error rates and
+          greater thermal stability.
+          <strong>QLC (Quad-Level Cell)</strong> packs 4 bits per cell, which dramatically increases storage
+          density but makes it far more vulnerable to errors.
+        </p>
+      </div>
+    </div>
+    <a href="#tlc" class="arch-card arch-card-tlc">
+      <span class="arch-badge arch-badge-tlc">&#x2B21; TLC Architecture</span>
+      <h2 class="arch-card-title">Triple-Level Cell<br/>NAND Flash</h2>
+      <p class="arch-card-desc">Simulates stable, production-grade storage with moderate bit-error rates.</p>
+      <div class="arch-cta"><span class="arch-cta-text">Simulate in TLC</span><span class="arch-cta-arrow">&rarr;</span></div>
+    </a>
+    <a href="#qlc" class="arch-card arch-card-qlc">
+      <span class="arch-badge arch-badge-qlc">&#x2B21; QLC Architecture</span>
+      <h2 class="arch-card-title">Quad-Level Cell<br/>NAND Flash</h2>
+      <p class="arch-card-desc">Stress-tests the AI model against high-density, error-prone flash.</p>
+      <div class="arch-cta"><span class="arch-cta-text">Simulate in QLC</span><span class="arch-cta-arrow">&rarr;</span></div>
+    </a>
+  </div>
+</section>
+
+<section id="tlc" class="section">
+  <div class="dash-shell">
+    <header class="dash-topbar">
+      <a href="#landing" class="back-link">&larr; Back</a>
+      <div class="topbar-divider"></div>
+      <span class="topbar-title">TLC NAND Flash &mdash; Simulation Dashboard</span>
+      <span class="topbar-badge topbar-badge-tlc">TLC &middot; 3-bit/cell</span>
+      <div class="topbar-status"><span class="status-dot"></span><span id="tlc-status-text">Ready</span></div>
+    </header>
+    <div class="dash-grid">
+
+      <div class="panel controls-panel">
+        <div class="panel-header">
+          <div class="panel-icon" style="background:#e6f4f2;">&#x2699;&#xFE0F;</div>
+          <span class="panel-title">Simulation Controls</span>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label class="form-label">&#x1F4C4; Original File</label>
+            <div class="file-upload-area">
+              <input type="file" id="tlc-file-input" class="file-input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">&#x1F4CA; Health Metrics (CSV)</label>
+            <div class="file-upload-area">
+              <input type="file" id="tlc-health-input" class="file-input" accept=".csv" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">&#x1F4BE; Backup File</label>
+            <div class="file-upload-area">
+              <input type="file" id="tlc-backup-input" class="file-input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">&#x1F5C3; Replica Files</label>
+            <div class="file-upload-area">
+              <input type="file" id="tlc-replicas-input" class="file-input" multiple />
+            </div>
+          </div>
+          <div class="section-divider"></div>
+          <div class="form-group">
+            <label class="form-label">Corruption Type</label>
+            <select id="tlc-corruption" class="select-input">
+              <option value="random_bit_flip">Random Bit Flips</option>
+              <option value="burst_errors">Burst Errors</option>
+              <option value="retention_corruption">Retention Corruption</option>
+              <option value="neighbor_interference">Neighbor Interference</option>
+            </select>
+          </div>
+          <button id="tlc-run-btn" class="run-btn run-btn-tlc">&#x25B6; Run Pipeline</button>
+        </div>
+      </div>
+
+      <div class="panel memory-map-panel">
+        <div class="panel-header">
+          <div class="panel-icon" style="background:#e6f4f2;">&#x1F5FA;&#xFE0F;</div>
+          <span class="panel-title">TLC NAND Array &mdash; Memory Map</span>
+        </div>
+        <div class="panel-body" style="padding:14px;">
+          <div class="nand-grid nand-grid-tlc" id="tlc-nand-grid"></div>
+        </div>
+      </div>
+
+      <div class="panel ai-panel">
+        <div class="panel-header">
+          <div class="panel-icon" style="background:#eaf1fb;">&#x1F916;</div>
+          <span class="panel-title">AI Risk Predictor</span>
+        </div>
+        <div class="panel-body">
+          <div class="risk-score-block">
+            <pre class="risk-json" id="tlc-json-display">Waiting for data...</pre>
+            <div class="risk-gauge-wrap"><div class="risk-gauge-fill" id="tlc-gauge-fill" style="width:0%;"></div></div>
+            <div class="risk-gauge-labels"><span>Low (0.0)</span><span id="tlc-gauge-label">Run simulation</span><span>Fatal (1.0)</span></div>
+          </div>
+          <div class="repair-method-block">
+            <div class="repair-row">
+              <div class="repair-tier" id="tlc-tier-0"><div class="repair-tier-indicator"></div><div><div class="repair-tier-name">Proofreading</div></div></div>
+              <div class="repair-tier" id="tlc-tier-1"><div class="repair-tier-indicator"></div><div><div class="repair-tier-name">Hamming Code Correction</div></div></div>
+              <div class="repair-tier" id="tlc-tier-2"><div class="repair-tier-indicator"></div><div><div class="repair-tier-name">Excision Repair</div></div></div>
+              <div class="repair-tier" id="tlc-tier-3"><div class="repair-tier-indicator"></div><div><div class="repair-tier-name">LDPC / Reed-Solomon ECC</div></div></div>
+              <div class="repair-tier" id="tlc-tier-4"><div class="repair-tier-indicator"></div><div><div class="repair-tier-name">Homologous Recombination</div></div></div>
+              <div class="repair-tier" id="tlc-tier-5"><div class="repair-tier-indicator"></div><div><div class="repair-tier-name">Apoptosis &mdash; Migrate Block</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel pipeline-panel">
+        <div class="panel-header">
+          <div class="panel-icon" style="background:#e6f4f2;">&#x2705;</div>
+          <span class="panel-title">End-to-End Execution Pipeline</span>
+        </div>
+        <div class="panel-body">
+          <div class="pipeline-grid">
+            <div class="pipeline-box">
+              <div class="pipeline-label">1. Raw Input</div>
+              <div class="pipeline-data" id="tlc-raw-data">...</div>
+            </div>
+            <div class="pipeline-arrow">&rarr;</div>
+            <div class="pipeline-box">
+              <div class="pipeline-label">2. Encoded + ECC</div>
+              <div class="pipeline-data" id="tlc-enc-data">...</div>
+              <div class="pipeline-meta" id="tlc-cell-states">Voltage Lvl: ...</div>
+            </div>
+            <div class="pipeline-arrow">&rarr;</div>
+            <div class="pipeline-box">
+              <div class="pipeline-label">3. Hardware Noise</div>
+              <div class="pipeline-data" id="tlc-cor-data" style="color:#c0392b;">...</div>
+            </div>
+            <div class="pipeline-arrow">&rarr;</div>
+            <div class="pipeline-box">
+              <div class="pipeline-label">4. DNA Repaired</div>
+              <div class="pipeline-data" id="tlc-rep-data" style="color:#2e7d6f;">...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel metrics-panel">
+        <div class="panel-header">
+          <div class="panel-icon" style="background:#eaf1fb;">📊</div>
+          <span class="panel-title">MATHEMATICAL DIFFS</span>
+        </div>
+        <div class="panel-body">
+          <div class="diff-list">
+            <div class="diff-row">
+              <span class="diff-label">Logical Data Size</span>
+              <span class="diff-value" id="tlc-diff-logical">0 Bytes</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-label">Physical Cells Used</span>
+              <span class="diff-value" id="tlc-diff-cells">0 Cells</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-label">Physical Damage</span>
+              <span class="diff-value damage" id="tlc-diff-damage">0 Byte Diffs</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-label">Post-Repair Integrity</span>
+              <span class="diff-value integrity" id="tlc-diff-unrecovered">0 Unrecovered Bytes</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-label">ECC Recovery Rate</span>
+              <span class="diff-value" id="tlc-diff-recovery" style="color: var(--accent);">0% Fixed</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-label">Overall Data Accuracy</span>
+              <span class="diff-value" id="tlc-diff-accuracy" style="color: var(--tlc);">100% Intact</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel text-panel">
+        <div class="panel-header">
+          <div class="panel-icon" style="background:#e6f4f2;">📝</div>
+          <span class="panel-title">Text Previews (Human Readable)</span>
+        </div>
+        <div class="panel-body">
+          <div class="hex-tabs">
+            <button class="hex-tab active" onclick="switchTab(this,'tlc-text','tlc-text-orig')">Original</button>
+            <button class="hex-tab" onclick="switchTab(this,'tlc-text','tlc-text-corr')">Corrupted</button>
+            <button class="hex-tab" onclick="switchTab(this,'tlc-text','tlc-text-rep')">Repaired</button>
+          </div>
+          <div id="tlc-text-orig" class="hex-content active"><div class="hex-block" id="tlc-textblock-orig">Run pipeline to see text data.</div></div>
+          <div id="tlc-text-corr" class="hex-content"><div class="hex-block" id="tlc-textblock-corr">Run pipeline to see text data.</div></div>
+          <div id="tlc-text-rep"  class="hex-content"><div class="hex-block" id="tlc-textblock-rep">Run pipeline to see text data.</div></div>
+        </div>
+      </div>
+
+      <div class="panel hex-panel">
+        <div class="panel-header">
+          <div class="panel-icon" style="background:#e6f4f2;">&#x1F50D;</div>
+          <span class="panel-title">Hex Previews</span>
+        </div>
+        <div class="panel-body">
+          <div class="hex-tabs">
+            <button class="hex-tab active" onclick="switchTab(this,'tlc-hex','tlc-hex-orig')">Original</button>
+            <button class="hex-tab" onclick="switchTab(this,'tlc-hex','tlc-hex-corr')">Corrupted</button>
+            <button class="hex-tab" onclick="switchTab(this,'tlc-hex','tlc-hex-rep')">Repaired</button>
+          </div>
+          <div id="tlc-hex-orig" class="hex-content active"><div class="hex-block" id="tlc-hexblock-orig">Run pipeline to see hex data.</div></div>
+          <div id="tlc-hex-corr" class="hex-content"><div class="hex-block" id="tlc-hexblock-corr">Run pipeline to see hex data.</div></div>
+          <div id="tlc-hex-rep"  class="hex-content"><div class="hex-block" id="tlc-hexblock-rep">Run pipeline to see hex data.</div></div>
+        </div>
+      </div>
+
+      <div class="panel cell-panel">
+        <div class="panel-header">
+          <div class="panel-icon" style="background:#e6f4f2;">&#x26A1;</div>
+          <span class="panel-title">TLC Cell Voltage Levels (3-bit groups)</span>
+          <span class="panel-tag">L0 – L7</span>
+        </div>
+        <div class="panel-body">
+          <div class="cell-tabs">
+            <button class="cell-tab active" onclick="switchTab(this,'tlc-cell','tlc-cell-orig')">Original</button>
+            <button class="cell-tab" onclick="switchTab(this,'tlc-cell','tlc-cell-rep')">Repaired</button>
+          </div>
+          <div id="tlc-cell-orig" class="cell-content active">
+            <div class="cell-table-wrap">
+              <table class="cell-table" id="tlc-tbl-orig">
+                <thead><tr><th>#</th><th>3-bit group</th><th>TLC Level</th><th>State</th></tr></thead>
+                <tbody><tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:20px;">Run pipeline to populate.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="tlc-cell-rep" class="cell-content">
+            <div class="cell-table-wrap">
+              <table class="cell-table" id="tlc-tbl-rep">
+                <thead><tr><th>#</th><th>3-bit group</th><th>TLC Level</th><th>State</th></tr></thead>
+                <tbody><tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:20px;">Run pipeline to populate.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="qlc" class="section">
+  <div class="dash-shell">
+    <header class="dash-topbar">
+      <a href="#landing" class="back-link">&larr; Back</a>
+      <div class="topbar-divider"></div>
+      <span class="topbar-title">QLC NAND Flash &mdash; Simulation Dashboard</span>
+      <span class="topbar-badge topbar-badge-qlc">QLC &middot; 4-bit/cell</span>
+      <div class="topbar-status"><span class="status-dot"></span><span id="qlc-status-text">Ready</span></div>
+    </header>
+    <div class="dash-grid">
+
+      <div class="panel controls-panel">
+        <div class="panel-header">
+          <div class="panel-icon" style="background:#f2ecfa;">&#x2699;&#xFE0F;</div>
+          <span class="panel-title">Simulation Controls</span>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label class="form-label">&#x1F4C4; Original File</label>
+            <div class="file-upload-area">
+              <input type="file" id="qlc-file-input" class="file-input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">&#x1F4CA; Health Metrics (CSV)</label>
+            <div class="file-upload-area">
+              <input type="file" id="qlc-health-input" class="file-input" accept=".csv" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">&#x1F4BE; Backup File</label>
+            <div class="file-upload-area">
+              <input type="file" id="qlc-backup-input" class="file-input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">&#x1F5C3; Replica Files</label>
+            <div class="file-upload-area">
+              <input type="file" id="qlc-replicas-input" class="file-input" multiple />
+            </div>
+          </div>
+          <div class="section-divider"></div>
+          <div class="form-group">
+            <label class="form-label">Corruption Type</label>
+            <select id="qlc-corruption" class="select-input">
+              <option value="random_bit_flip">Random Bit Flips</option>
+              <option value="burst_errors">Burst Errors</option>
+              <option value="retention_corruption">Retention Corruption</option>
+              <option value="neighbor_interference">Neighbor Interference</option>
+            </select>
+          </div>
+          <button id="qlc-run-btn" class="run-btn run-btn-qlc">&#x25B6; Run Pipeline</button>
+        </div>
+      </div>
+
+      <div class="panel memory-map-panel">
+        <div class="panel-header">
+          <div class="panel-icon" style="background:#f2ecfa;">&#x1F5FA;&#xFE0F;</div>
+          <span class="panel-title">QLC NAND Array &mdash; Memory Map</span>
+        </div>
+        <div class="panel-body" style="padding:14px;">
+          <div class="nand-grid nand-grid-qlc" id="qlc-nand-grid"></div>
+        </div>
+      </div>
+
+      <div class="panel ai-panel">
+        <div class="panel-header">
+          <div class="panel-icon" style="background:#f2ecfa;">&#x1F916;</div>
+          <span class="panel-title">AI Risk Predictor</span>
+        </div>
+        <div class="panel-body">
+          <div class="risk-score-block">
+            <pre class="risk-json" id="qlc-json-display">Waiting for data...</pre>
+            <div class="risk-gauge-wrap"><div class="risk-gauge-fill" id="qlc-gauge-fill" style="width:0%;"></div></div>
+            <div class="risk-gauge-labels"><span>Low (0.0)</span><span id="qlc-gauge-label">Run simulation</span><span>Fatal (1.0)</span></div>
+          </div>
+          <div class="repair-method-block">
+            <div class="repair-row">
+              <div class="repair-tier" id="qlc-tier-0"><div class="repair-tier-indicator"></div><div><div class="repair-tier-name">Proofreading</div></div></div>
+              <div class="repair-tier" id="qlc-tier-1"><div class="repair-tier-indicator"></div><div><div class="repair-tier-name">Hamming Code Correction</div></div></div>
+              <div class="repair-tier" id="qlc-tier-2"><div class="repair-tier-indicator"></div><div><div class="repair-tier-name">Excision Repair</div></div></div>
+              <div class="repair-tier" id="qlc-tier-3"><div class="repair-tier-indicator"></div><div><div class="repair-tier-name">LDPC / Reed-Solomon ECC</div></div></div>
+              <div class="repair-tier" id="qlc-tier-4"><div class="repair-tier-indicator"></div><div><div class="repair-tier-name">Homologous Recombination</div></div></div>
+              <div class="repair-tier" id="qlc-tier-5"><div class="repair-tier-indicator"></div><div><div class="repair-tier-name">Apoptosis &mdash; Migrate Block</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel pipeline-panel">
+        <div class="panel-header">
+          <div class="panel-icon" style="background:#f2ecfa;">&#x2705;</div>
+          <span class="panel-title">End-to-End Execution Pipeline</span>
+        </div>
+        <div class="panel-body">
+          <div class="pipeline-grid">
+            <div class="pipeline-box">
+              <div class="pipeline-label">1. Raw Input</div>
+              <div class="pipeline-data" id="qlc-raw-data">...</div>
+            </div>
+            <div class="pipeline-arrow">&rarr;</div>
+            <div class="pipeline-box">
+              <div class="pipeline-label">2. Encoded + ECC</div>
+              <div class="pipeline-data" id="qlc-enc-data">...</div>
+              <div class="pipeline-meta" id="qlc-cell-states">Voltage Lvl: ...</div>
+            </div>
+            <div class="pipeline-arrow">&rarr;</div>
+            <div class="pipeline-box">
+              <div class="pipeline-label">3. Hardware Noise</div>
+              <div class="pipeline-data" id="qlc-cor-data" style="color:#c0392b;">...</div>
+            </div>
+            <div class="pipeline-arrow">&rarr;</div>
+            <div class="pipeline-box">
+              <div class="pipeline-label">4. DNA Repaired</div>
+              <div class="pipeline-data" id="qlc-rep-data" style="color:#2e7d6f;">...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel metrics-panel">
+        <div class="panel-header">
+          <div class="panel-icon" style="background:#f2ecfa;">📊</div>
+          <span class="panel-title">MATHEMATICAL DIFFS</span>
+        </div>
+        <div class="panel-body">
+          <div class="diff-list">
+            <div class="diff-row">
+              <span class="diff-label">Logical Data Size</span>
+              <span class="diff-value" id="qlc-diff-logical">0 Bytes</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-label">Physical Cells Used</span>
+              <span class="diff-value" id="qlc-diff-cells">0 Cells</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-label">Physical Damage</span>
+              <span class="diff-value damage" id="qlc-diff-damage">0 Byte Diffs</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-label">Post-Repair Integrity</span>
+              <span class="diff-value integrity" id="qlc-diff-unrecovered">0 Unrecovered Bytes</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-label">ECC Recovery Rate</span>
+              <span class="diff-value" id="qlc-diff-recovery" style="color: var(--accent);">0% Fixed</span>
+            </div>
+            <div class="diff-row">
+              <span class="diff-label">Overall Data Accuracy</span>
+              <span class="diff-value" id="qlc-diff-accuracy" style="color: var(--tlc);">100% Intact</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel text-panel">
+        <div class="panel-header">
+          <div class="panel-icon" style="background:#f2ecfa;">📝</div>
+          <span class="panel-title">Text Previews (Human Readable)</span>
+        </div>
+        <div class="panel-body">
+          <div class="hex-tabs">
+            <button class="hex-tab active" onclick="switchTab(this,'qlc-text','qlc-text-orig')">Original</button>
+            <button class="hex-tab" onclick="switchTab(this,'qlc-text','qlc-text-corr')">Corrupted</button>
+            <button class="hex-tab" onclick="switchTab(this,'qlc-text','qlc-text-rep')">Repaired</button>
+          </div>
+          <div id="qlc-text-orig" class="hex-content active"><div class="hex-block" id="qlc-textblock-orig">Run pipeline to see text data.</div></div>
+          <div id="qlc-text-corr" class="hex-content"><div class="hex-block" id="qlc-textblock-corr">Run pipeline to see text data.</div></div>
+          <div id="qlc-text-rep"  class="hex-content"><div class="hex-block" id="qlc-textblock-rep">Run pipeline to see text data.</div></div>
+        </div>
+      </div>
+
+      <div class="panel hex-panel">
+        <div class="panel-header">
+          <div class="panel-icon" style="background:#f2ecfa;">&#x1F50D;</div>
+          <span class="panel-title">Hex Previews</span>
+        </div>
+        <div class="panel-body">
+          <div class="hex-tabs">
+            <button class="hex-tab active" onclick="switchTab(this,'qlc-hex','qlc-hex-orig')">Original</button>
+            <button class="hex-tab" onclick="switchTab(this,'qlc-hex','qlc-hex-corr')">Corrupted</button>
+            <button class="hex-tab" onclick="switchTab(this,'qlc-hex','qlc-hex-rep')">Repaired</button>
+          </div>
+          <div id="qlc-hex-orig" class="hex-content active"><div class="hex-block" id="qlc-hexblock-orig">Run pipeline to see hex data.</div></div>
+          <div id="qlc-hex-corr" class="hex-content"><div class="hex-block" id="qlc-hexblock-corr">Run pipeline to see hex data.</div></div>
+          <div id="qlc-hex-rep"  class="hex-content"><div class="hex-block" id="qlc-hexblock-rep">Run pipeline to see hex data.</div></div>
+        </div>
+      </div>
+
+      <div class="panel cell-panel">
+        <div class="panel-header">
+          <div class="panel-icon" style="background:#f2ecfa;">&#x26A1;</div>
+          <span class="panel-title">QLC Cell Voltage Levels (4-bit groups)</span>
+          <span class="panel-tag">L0 – L15</span>
+        </div>
+        <div class="panel-body">
+          <div class="cell-tabs">
+            <button class="cell-tab active" onclick="switchTab(this,'qlc-cell','qlc-cell-orig')">Original</button>
+            <button class="cell-tab" onclick="switchTab(this,'qlc-cell','qlc-cell-rep')">Repaired</button>
+          </div>
+          <div id="qlc-cell-orig" class="cell-content active">
+            <div class="cell-table-wrap">
+              <table class="cell-table" id="qlc-tbl-orig">
+                <thead><tr><th>#</th><th>4-bit group</th><th>QLC Level</th></tr></thead>
+                <tbody><tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:20px;">Run pipeline to populate.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="qlc-cell-rep" class="cell-content">
+            <div class="cell-table-wrap">
+              <table class="cell-table" id="qlc-tbl-rep">
+                <thead><tr><th>#</th><th>4-bit group</th><th>QLC Level</th></tr></thead>
+                <tbody><tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:20px;">Run pipeline to populate.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
